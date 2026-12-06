@@ -261,6 +261,47 @@ export function calcThreshold(
   return { label, color, text, pct, left };
 }
 
+export interface PollutantCandidate {
+  name: string;
+  value: number | null;
+  unit: string;
+  good: number;
+  high: number;
+  threshold: ThresholdResult;
+}
+
+const SEVERITY_RANK: Record<string, number> = {
+  MOD: 1,
+  HIGH: 2,
+  'V.HIGH': 3,
+};
+
+// Returns the single pollutant currently highest out of the "GOOD" range,
+// ranked by severity band (V.HIGH > HIGH > MOD) and then by normalized
+// exceedance above its `good` threshold. Returns null when every pollutant
+// is in the GOOD band or unavailable.
+export function pickHighestOutOfGood(
+  candidates: PollutantCandidate[],
+): PollutantCandidate | null {
+  let worst: PollutantCandidate | null = null;
+  let worstRank = 0;
+  let worstExceedance = -1;
+
+  for (const c of candidates) {
+    if (c.value == null) continue;
+    const rank = SEVERITY_RANK[c.threshold.label] ?? 0;
+    if (rank === 0) continue;
+    const span = Math.max(1e-9, c.high - c.good);
+    const exceedance = (c.value - c.good) / span;
+    if (rank > worstRank || (rank === worstRank && exceedance > worstExceedance)) {
+      worst = c;
+      worstRank = rank;
+      worstExceedance = exceedance;
+    }
+  }
+  return worst;
+}
+
 // Computes the calculated-score-mode headline state from the available
 // pollutants. Instead of averaging, we use the "Max Sub-Index" model (like
 // US EPA AQI or Plume Labs): the pollutant with the highest health risk

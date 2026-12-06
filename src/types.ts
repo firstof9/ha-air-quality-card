@@ -21,6 +21,7 @@ export interface HomeAssistant {
 export interface AirQualityCardConfig {
   type?: string;
   title?: string;
+  compact?: boolean;
   default_expanded?: boolean;
   aqi_entity?: string;
   temp_entity?: string;

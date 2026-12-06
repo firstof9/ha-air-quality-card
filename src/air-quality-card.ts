@@ -16,6 +16,7 @@ import {
   entitiesWithHistory,
   graphHoverReadout,
   hasEntity,
+  pickHighestOutOfGood,
   sameGraphHover,
   translate,
 } from './helpers.js';
@@ -76,6 +77,7 @@ export class AirQualityCard extends LitElement {
   @property({ attribute: false }) public hass?: HomeAssistant;
   @state() private _config?: AirQualityCardConfig;
   @state() private _expanded = true;
+  @state() private _compactModalOpen = false;
 
   private _graphCard?: MiniGraphCardElement;
   private _graphConfigured = false;
@@ -140,7 +142,27 @@ export class AirQualityCard extends LitElement {
   }
 
   public getCardSize(): number {
-    return 5;
+    return this._config?.compact ? 3 : 5;
+  }
+
+  public getGridOptions(): {
+    columns?: number;
+    rows?: number;
+    min_columns?: number;
+    min_rows?: number;
+  } {
+    if (this._config?.compact) {
+      return {
+        columns: 3,
+        rows: 3,
+        min_columns: 3,
+        min_rows: 3,
+      };
+    }
+    return {
+      columns: 12,
+      min_columns: 6,
+    };
   }
 
   // Translate a dotted-path string key for the active HA locale,
@@ -186,7 +208,7 @@ export class AirQualityCard extends LitElement {
   // on the first hass. Idempotent per entity set via _graphProbeKey.
   private _maybeSetupGraph(): void {
     const config = this._config;
-    if (!config) return;
+    if (!config || (config.compact && !this._compactModalOpen)) return;
     const key = `${config.temp_entity ?? ''}|${config.humid_entity ?? ''}`;
     if (this._graphProbeKey === key) return;
 
@@ -373,7 +395,39 @@ export class AirQualityCard extends LitElement {
     super.disconnectedCallback();
     // A card removed mid-hover must not come back showing a stale reading.
     this._hover = null;
+    window.removeEventListener('keydown', this._onModalEscape);
   }
+
+  private _openCompactModal = (): void => {
+    this._compactModalOpen = true;
+    window.addEventListener('keydown', this._onModalEscape);
+    this._maybeSetupGraph();
+  };
+
+  private _closeCompactModal = (): void => {
+    this._compactModalOpen = false;
+    window.removeEventListener('keydown', this._onModalEscape);
+  };
+
+  private _onCompactKey = (e: KeyboardEvent): void => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      this._openCompactModal();
+    }
+  };
+
+  private _onModalEscape = (e: KeyboardEvent): void => {
+    if (e.key === 'Escape' && this._compactModalOpen) {
+      e.preventDefault();
+      this._closeCompactModal();
+    }
+  };
+
+  private _onBackdropClick = (e: MouseEvent): void => {
+    if (e.target === e.currentTarget) {
+      this._closeCompactModal();
+    }
+  };
 
   protected override updated(changed: PropertyValues): void {
     if (changed.has('hass') && this.hass) {
@@ -512,6 +566,118 @@ export class AirQualityCard extends LitElement {
     // badge custom property automatically tint the badge too.
     const chipBg = `color-mix(in srgb, ${ringColor} 12%, transparent)`;
     const chipBorder = `color-mix(in srgb, ${ringColor} 35%, transparent)`;
+
+    if (config.compact) {
+      const worst = pickHighestOutOfGood([
+        { name: 'PM1.0', value: pm1,   unit: pm1Unit,   good: T.pm1.good,   high: T.pm1.high,   threshold: pm1S },
+        { name: 'PM2.5', value: pm25,  unit: pm25Unit,  good: T.pm25.good,  high: T.pm25.high,  threshold: pm25S },
+        { name: 'PM4.0', value: pm4,   unit: pm4Unit,   good: T.pm4.good,   high: T.pm4.high,   threshold: pm4S },
+        { name: 'PM10',  value: pm10,  unit: pm10Unit,  good: T.pm10.good,  high: T.pm10.high,  threshold: pm10S },
+        { name: 'VOC',   value: voc,   unit: vocUnit,   good: vocT.good,    high: vocT.high,    threshold: vocS },
+        { name: 'NOₓ',   value: nox,   unit: noxUnit,   good: noxT.good,    high: noxT.high,    threshold: noxS },
+        { name: 'CO₂',   value: co2,   unit: co2Unit,   good: T.co2.good,   high: T.co2.high,   threshold: co2S },
+        { name: 'Radon', value: radon, unit: radonUnit, good: radonT.good,  high: radonT.high,  threshold: radonS },
+      ]);
+      const alertColor = worst ? worst.threshold.color : ringColor;
+      const alertTextColor = worst ? worst.threshold.text : textColor;
+      const alertBg = `color-mix(in srgb, ${alertColor} 12%, transparent)`;
+      const alertBorder = `color-mix(in srgb, ${alertColor} 35%, transparent)`;
+      const alertLabel = worst
+        ? `${worst.name} ${worst.value!.toLocaleString()}${worst.unit ? ` ${worst.unit}` : ''}`
+        : displayLabel;
+      const titleText = config.title || 'Living Room';
+      const tempText = temp == null ? '--' : this._formatNum(temp, 1);
+
+      return html`
+        <ha-card
+          class="compact-card"
+          role="button"
+          tabindex="0"
+          aria-haspopup="dialog"
+          aria-expanded=${this._compactModalOpen ? 'true' : 'false'}
+          aria-label="${titleText}: ${tempText}${temp == null ? '' : tempUnit}, ${alertLabel}. Activate to view details."
+          @click=${this._openCompactModal}
+          @keydown=${this._onCompactKey}
+        >
+          <div class="compact-temp">
+            <span class="num">${tempText}</span>
+            ${temp == null ? nothing : html`<span class="unit">${tempUnit}</span>`}
+          </div>
+          <div class="compact-title" title=${titleText}>${titleText}</div>
+          <div
+            class="compact-alert"
+            style=${styleMap({ '--chip-bg': alertBg, '--chip-border': alertBorder, color: alertTextColor })}
+            title=${alertLabel}
+          >
+            <span class="dot" style=${styleMap({ background: alertColor })} aria-hidden="true"></span>
+            <span class="compact-alert-text">${alertLabel}</span>
+          </div>
+        </ha-card>
+        ${this._compactModalOpen
+          ? html`
+              <div
+                class="compact-modal-backdrop"
+                role="dialog"
+                aria-modal="true"
+                aria-label="${titleText} details"
+                @click=${this._onBackdropClick}
+              >
+                <div class="compact-modal-dialog">
+                  <ha-card>
+                    <div
+                      class="top"
+                      role="button"
+                      tabindex="0"
+                      aria-label="${headlineAriaLabel}. Activate to close."
+                      @click=${this._closeCompactModal}
+                      @keydown=${(e: KeyboardEvent) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          this._closeCompactModal();
+                        }
+                      }}
+                    >
+                      ${this._renderExpandedHeader(
+                        config,
+                        topName,
+                        displayValue,
+                        hasAqi,
+                        ringColor,
+                        textColor,
+                        advice,
+                        temp,
+                        humid,
+                        tempUnit,
+                        humidUnit,
+                        ringTopText,
+                        displayLabel,
+                        radius,
+                        circ,
+                        dashOffset,
+                        headlineAriaLabel,
+                      )}
+                    </div>
+
+                    <div
+                      class="graph"
+                      style=${this._graphConfigured ? '' : 'display:none'}
+                    >
+                      ${this._graphCard ?? nothing}
+                    </div>
+
+                    ${this._renderBottom({
+                      config,
+                      pm1, pm25, pm4, pm10, voc, co2, nox, radon,
+                      pm1Unit, pm25Unit, pm4Unit, pm10Unit, vocUnit, co2Unit, noxUnit, radonUnit,
+                      pm1S, pm25S, pm4S, pm10S, vocS, co2S, noxS, radonS,
+                    })}
+                  </ha-card>
+                </div>
+              </div>
+            `
+          : nothing}
+      `;
+    }
 
     return html`
       <ha-card>

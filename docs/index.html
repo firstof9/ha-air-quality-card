@@ -596,6 +596,39 @@
         }
       },
       {
+        id: 'compact_3x3',
+        label: '3×3 Compact Tile',
+        config: {
+          type: 'custom:air-quality-card',
+          title: 'Living Room',
+          compact: true,
+          temp_entity: 'sensor.living_room_temperature',
+          pm25_entity: 'sensor.living_room_pm2_5',
+          co2_entity: 'sensor.living_room_co2',
+          voc_entity: 'sensor.living_room_voc_index'
+        },
+        states: {
+          'CO₂ High': {
+            'sensor.living_room_temperature': { state: '74.1', attributes: { unit_of_measurement: '°F' } },
+            'sensor.living_room_pm2_5': { state: '18.2', attributes: { unit_of_measurement: 'µg/m³' } },
+            'sensor.living_room_co2': { state: '1450', attributes: { unit_of_measurement: 'ppm' } },
+            'sensor.living_room_voc_index': { state: '140', attributes: {} }
+          },
+          'PM2.5 Very High': {
+            'sensor.living_room_temperature': { state: '76.4', attributes: { unit_of_measurement: '°F' } },
+            'sensor.living_room_pm2_5': { state: '92.0', attributes: { unit_of_measurement: 'µg/m³' } },
+            'sensor.living_room_co2': { state: '980', attributes: { unit_of_measurement: 'ppm' } },
+            'sensor.living_room_voc_index': { state: '180', attributes: {} }
+          },
+          'All Good': {
+            'sensor.living_room_temperature': { state: '68.5', attributes: { unit_of_measurement: '°F' } },
+            'sensor.living_room_pm2_5': { state: '5.1', attributes: { unit_of_measurement: 'µg/m³' } },
+            'sensor.living_room_co2': { state: '540', attributes: { unit_of_measurement: 'ppm' } },
+            'sensor.living_room_voc_index': { state: '100', attributes: {} }
+          }
+        }
+      },
+      {
         id: 'collapsed',
         label: 'Compact / Collapsed',
         config: {

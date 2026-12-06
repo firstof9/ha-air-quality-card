@@ -96,13 +96,13 @@ export const cardStyles = css`
 
   /* 3x3 Compact view */
   ha-card.compact-card {
-    padding: 14px;
+    padding: 12px 14px;
     height: 100%;
     box-sizing: border-box;
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: space-between;
+    justify-content: space-evenly;
     text-align: center;
     gap: 8px;
     cursor: pointer;
@@ -145,22 +145,21 @@ export const cardStyles = css`
     justify-content: center;
     gap: 2px;
     line-height: 1;
-    margin-top: 4px;
   }
 
   .compact-temp .num {
-    font-size: clamp(28px, 6vw, 38px);
+    font-size: clamp(40px, 8vw, 52px);
     font-weight: 400;
     letter-spacing: -0.02em;
   }
 
   .compact-temp .unit {
-    font-size: 14px;
+    font-size: 18px;
     color: var(--secondary-text-color);
   }
 
   .compact-title {
-    font-size: 13px;
+    font-size: 16px;
     font-weight: 500;
     color: var(--primary-text-color);
     max-width: 100%;
@@ -174,12 +173,12 @@ export const cardStyles = css`
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 6px;
-    padding: 5px 10px;
+    gap: 7px;
+    padding: 7px 14px;
     border-radius: 999px;
     background: var(--chip-bg, transparent);
     border: 1px solid var(--chip-border, transparent);
-    font-size: 11px;
+    font-size: 13px;
     font-weight: 500;
     line-height: 1.2;
     white-space: nowrap;
@@ -188,8 +187,8 @@ export const cardStyles = css`
   }
 
   .compact-alert .dot {
-    width: 6px;
-    height: 6px;
+    width: 8px;
+    height: 8px;
     border-radius: 50%;
     flex-shrink: 0;
   }

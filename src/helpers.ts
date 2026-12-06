@@ -276,10 +276,12 @@ const SEVERITY_RANK: Record<string, number> = {
   'V.HIGH': 3,
 };
 
-// Returns the single pollutant currently highest out of the "GOOD" range,
-// ranked by severity band (V.HIGH > HIGH > MOD) and then by normalized
-// exceedance above its `good` threshold. Returns null when every pollutant
-// is in the GOOD band or unavailable.
+/**
+ * Returns the single pollutant currently highest out of the "GOOD" range,
+ * ranked by severity band (V.HIGH > HIGH > MOD) and then by normalized
+ * exceedance above its `good` threshold. Returns null when every pollutant
+ * is in the GOOD band or unavailable.
+ */
 export function pickHighestOutOfGood(
   candidates: PollutantCandidate[],
 ): PollutantCandidate | null {

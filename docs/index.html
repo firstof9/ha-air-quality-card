@@ -411,6 +411,7 @@
           <tr><td><code>co2_entity</code></td><td><strong>Carbon Dioxide (CO₂)</strong></td><td>PPM thresholds for ventilation guidance.</td></tr>
           <tr><td><code>voc_entity</code>, <code>nox_entity</code></td><td><strong>VOC &amp; NOx</strong></td><td>Sensirion VOC/NOx Index defaults with per-card <code>*_thresholds</code> &amp; <code>*_baseline</code> overrides.</td></tr>
           <tr><td><code>radon_entity</code></td><td><strong>Radon</strong></td><td>Auto-selects bands for <code>pCi/L</code> or <code>Bq/m³</code> based on unit of measurement.</td></tr>
+          <tr><td><code>compact</code></td><td><strong>Compact View (3×3)</strong></td><td>Renders a 3×3 tile (temperature, title, highest out-of-range pollutant); click to open full view in a modal.</td></tr>
         </tbody>
       </table>
     </section>
@@ -728,6 +729,11 @@
         states: currentPreset.states[currentStateName],
         locale: { language: 'en' }
       };
+      if (currentPreset.config.compact) {
+        card.style.width = '180px';
+        card.style.height = '180px';
+        card.style.margin = '0 auto';
+      }
       mountEl.appendChild(card);
       yamlEl.textContent = toYaml(currentPreset.config);
     };

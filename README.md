@@ -60,7 +60,27 @@ temp_entity: sensor.living_room_temperature
 humid_entity: sensor.living_room_humidity
 pm25_entity: sensor.living_room_pm2_5
 pm10_entity: sensor.living_room_pm10
-# Optional: pm1_entity, pm4_entity, voc_entity, co2_entity, radon_entity, default_expanded
+# Optional: pm1_entity, pm4_entity, voc_entity, co2_entity, radon_entity, default_expanded, compact
+```
+
+### Compact 3×3 View
+
+Set `compact: true` (or enable **Compact View (3×3)** in the visual editor) to render a 3×3 Sections dashboard tile showing:
+
+1. The temperature sensor value
+2. The card title
+3. The pollutant currently highest out of the `GOOD` range (or the overall status when all pollutants are good)
+
+Clicking the compact tile opens the full expanded card in a modal overlay.
+
+```yaml
+type: custom:air-quality-card
+title: Living Room
+compact: true
+temp_entity: sensor.living_room_temperature
+pm25_entity: sensor.living_room_pm2_5
+co2_entity: sensor.living_room_co2
+voc_entity: sensor.living_room_voc_index
 ```
 
 Every entity except the headline source is optional. Any optional entity you leave

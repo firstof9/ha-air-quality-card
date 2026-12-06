@@ -411,6 +411,7 @@
           <tr><td><code>co2_entity</code></td><td><strong>Carbon Dioxide (CO₂)</strong></td><td>PPM thresholds for ventilation guidance.</td></tr>
           <tr><td><code>voc_entity</code>, <code>nox_entity</code></td><td><strong>VOC &amp; NOx</strong></td><td>Sensirion VOC/NOx Index defaults with per-card <code>*_thresholds</code> &amp; <code>*_baseline</code> overrides.</td></tr>
           <tr><td><code>radon_entity</code></td><td><strong>Radon</strong></td><td>Auto-selects bands for <code>pCi/L</code> or <code>Bq/m³</code> based on unit of measurement.</td></tr>
+          <tr><td><code>compact</code></td><td><strong>Compact View (3×3)</strong></td><td>Renders a 3×3 tile (temperature, title, highest out-of-range pollutant); click to open full view in a modal.</td></tr>
         </tbody>
       </table>
     </section>
@@ -596,6 +597,39 @@
         }
       },
       {
+        id: 'compact_3x3',
+        label: '3×3 Compact Tile',
+        config: {
+          type: 'custom:air-quality-card',
+          title: 'Living Room',
+          compact: true,
+          temp_entity: 'sensor.living_room_temperature',
+          pm25_entity: 'sensor.living_room_pm2_5',
+          co2_entity: 'sensor.living_room_co2',
+          voc_entity: 'sensor.living_room_voc_index'
+        },
+        states: {
+          'CO₂ High': {
+            'sensor.living_room_temperature': { state: '74.1', attributes: { unit_of_measurement: '°F' } },
+            'sensor.living_room_pm2_5': { state: '18.2', attributes: { unit_of_measurement: 'µg/m³' } },
+            'sensor.living_room_co2': { state: '1450', attributes: { unit_of_measurement: 'ppm' } },
+            'sensor.living_room_voc_index': { state: '140', attributes: {} }
+          },
+          'PM2.5 Very High': {
+            'sensor.living_room_temperature': { state: '76.4', attributes: { unit_of_measurement: '°F' } },
+            'sensor.living_room_pm2_5': { state: '92.0', attributes: { unit_of_measurement: 'µg/m³' } },
+            'sensor.living_room_co2': { state: '980', attributes: { unit_of_measurement: 'ppm' } },
+            'sensor.living_room_voc_index': { state: '180', attributes: {} }
+          },
+          'All Good': {
+            'sensor.living_room_temperature': { state: '68.5', attributes: { unit_of_measurement: '°F' } },
+            'sensor.living_room_pm2_5': { state: '5.1', attributes: { unit_of_measurement: 'µg/m³' } },
+            'sensor.living_room_co2': { state: '540', attributes: { unit_of_measurement: 'ppm' } },
+            'sensor.living_room_voc_index': { state: '100', attributes: {} }
+          }
+        }
+      },
+      {
         id: 'collapsed',
         label: 'Compact / Collapsed',
         config: {
@@ -695,6 +729,11 @@
         states: currentPreset.states[currentStateName],
         locale: { language: 'en' }
       };
+      if (currentPreset.config.compact) {
+        card.style.width = '180px';
+        card.style.height = '180px';
+        card.style.margin = '0 auto';
+      }
       mountEl.appendChild(card);
       yamlEl.textContent = toYaml(currentPreset.config);
     };

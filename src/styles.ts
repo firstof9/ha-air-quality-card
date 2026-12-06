@@ -94,6 +94,111 @@ export const cardStyles = css`
     border-radius: 50%;
   }
 
+  /* 3x3 Compact view */
+  ha-card.compact-card {
+    padding: 14px;
+    height: 100%;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    text-align: center;
+    gap: 8px;
+    cursor: pointer;
+    transition: border-color 0.15s ease, transform 0.12s ease;
+  }
+
+  ha-card.compact-card:focus-visible {
+    outline: 2px solid var(--primary-color);
+    outline-offset: 2px;
+  }
+
+  ha-card.compact-card:active {
+    transform: scale(0.98);
+  }
+
+  .compact-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: rgba(0, 0, 0, 0.65);
+    backdrop-filter: blur(4px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    box-sizing: border-box;
+  }
+
+  .compact-modal-dialog {
+    width: min(520px, 100%);
+    max-height: calc(100vh - 32px);
+    overflow-y: auto;
+    border-radius: var(--ha-card-border-radius, 12px);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+  }
+
+  .compact-temp {
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: 2px;
+    line-height: 1;
+    margin-top: 4px;
+  }
+
+  .compact-temp .num {
+    font-size: clamp(28px, 6vw, 38px);
+    font-weight: 400;
+    letter-spacing: -0.02em;
+  }
+
+  .compact-temp .unit {
+    font-size: 14px;
+    color: var(--secondary-text-color);
+  }
+
+  .compact-title {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--primary-text-color);
+    max-width: 100%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .compact-alert {
+    max-width: 100%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: var(--chip-bg, transparent);
+    border: 1px solid var(--chip-border, transparent);
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .compact-alert .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .compact-alert-text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
   /* Expanded view */
   .expanded-header {
     display: flex;

@@ -12,6 +12,7 @@ interface HaFormSchemaEntry {
 
 const SCHEMA: HaFormSchemaEntry[] = [
   { name: 'title',            label: 'Card Title',            helper: 'Shown at the top of the card.', selector: { text: {} } },
+  { name: 'compact',          label: 'Compact View (3×3)',    helper: 'Displays temperature, card title, and the highest out-of-range air quality sensor in a 3×3 tile.', selector: { boolean: {} } },
   { name: 'default_expanded', label: 'Expanded by Default',   helper: 'Whether the card opens expanded. Click the title to toggle.', selector: { boolean: {} } },
   // setConfig accepts sensor.* and air_quality.*, so the picker offers both.
   { name: 'aqi_entity',       label: 'AQI Sensor (Optional)', helper: "If set, displays this sensor's value with EPA AirNow bands. If empty or unavailable, falls back to a calculated score from PM2.5, VOC, and CO2.", selector: { entity: { filter: [{ domain: 'sensor', device_class: 'aqi' }, { domain: 'air_quality' }] } } },

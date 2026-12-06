@@ -599,18 +599,20 @@ export class AirQualityCard extends LitElement {
           @click=${this._openCompactModal}
           @keydown=${this._onCompactKey}
         >
-          <div class="compact-temp">
-            <span class="num">${tempText}</span>
-            ${temp == null ? nothing : html`<span class="unit">${tempUnit}</span>`}
-          </div>
-          <div class="compact-title" title=${titleText}>${titleText}</div>
-          <div
-            class="compact-alert"
-            style=${styleMap({ '--chip-bg': alertBg, '--chip-border': alertBorder, color: alertTextColor })}
-            title=${alertLabel}
-          >
-            <span class="dot" style=${styleMap({ background: alertColor })} aria-hidden="true"></span>
-            <span class="compact-alert-text">${alertLabel}</span>
+          <div class="compact-body">
+            <div class="compact-temp">
+              <span class="num">${tempText}</span>
+              ${temp == null ? nothing : html`<span class="unit">${tempUnit}</span>`}
+            </div>
+            <div class="compact-title" title=${titleText}>${titleText}</div>
+            <div
+              class="compact-alert"
+              style=${styleMap({ '--chip-bg': alertBg, '--chip-border': alertBorder, color: alertTextColor })}
+              title=${alertLabel}
+            >
+              <span class="dot" style=${styleMap({ background: alertColor })} aria-hidden="true"></span>
+              <span class="compact-alert-text">${alertLabel}</span>
+            </div>
           </div>
         </ha-card>
         ${this._compactModalOpen

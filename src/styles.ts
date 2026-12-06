@@ -99,14 +99,18 @@ export const cardStyles = css`
     padding: 12px 14px;
     height: 100%;
     box-sizing: border-box;
+    cursor: pointer;
+    transition: border-color 0.15s ease, transform 0.12s ease;
+  }
+
+  .compact-body {
+    height: 100%;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: space-evenly;
     text-align: center;
     gap: 8px;
-    cursor: pointer;
-    transition: border-color 0.15s ease, transform 0.12s ease;
   }
 
   ha-card.compact-card:focus-visible {

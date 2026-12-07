@@ -329,7 +329,9 @@
       <div class="nav-links">
         <a href="#demo">Live Demo</a>
         <a href="#install">Install</a>
-        <a href="#pollutants">Pollutants</a>
+        <a href="#pollutants">Entities</a>
+        <a href="#advanced">Advanced</a>
+        <a href="#theming">Theming</a>
         <a href="https://github.com/firstof9/ha-air-quality-card" target="_blank" rel="noopener">GitHub</a>
         <button class="btn" id="theme-toggle" type="button">Light Theme</button>
       </div>
@@ -341,8 +343,8 @@
       <h1>Air Quality Card for Home Assistant</h1>
       <p>A modern, customizable Lovelace card for indoor air quality with AQI or calculated score modes, multi-pollutant tiles, interactive expand/collapse, and optional climate trend graphs.</p>
       <div class="hero-actions">
-        <a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=firstof9&repository=ha-air-quality-card&category=plugin" target="_blank" rel="noopener">
-          <img src="https://my.home-assistant.io/badges/hacs_repository.svg" alt="Open in Home Assistant Community Store" />
+        <a href="https://my.home-assistant.io/redirect/marketplace_repository/?owner=firstof9&repository=ha-air-quality-card&category=plugin" target="_blank" rel="noopener">
+          <img src="https://my.home-assistant.io/badges/marketplace_repository.svg" alt="Open your Home Assistant instance and open a repository in the Marketplace." />
         </a>
         <a class="btn btn-primary" href="#demo">Try Interactive Demo</a>
         <a class="btn" href="https://github.com/firstof9/ha-air-quality-card/releases/latest" target="_blank" rel="noopener">Latest Release</a>
@@ -379,27 +381,39 @@
       <h2>Installation</h2>
       <div class="cards-grid">
         <div class="info-card">
-          <h3>HACS (Recommended)</h3>
+          <h3>Home Assistant Marketplace (Recommended)</h3>
           <ol>
-            <li>Click the Home Assistant badge above, or open <strong>HACS</strong> in Home Assistant.</li>
+            <li>Click the <strong>Open in Marketplace</strong> badge above, or open <strong>Marketplace</strong> in Home Assistant.</li>
             <li>Open the menu (three dots) &rarr; <strong>Custom repositories</strong>.</li>
-            <li>Add <code>https://github.com/firstof9/ha-air-quality-card</code> with category <strong>Dashboard / Lovelace</strong>.</li>
+            <li>Add <code>https://github.com/firstof9/ha-air-quality-card</code> with category <strong>Dashboard</strong>.</li>
             <li>Search for <strong>Air Quality Card</strong>, click <strong>Download</strong>, and add <code>custom:air-quality-card</code> via the Visual Editor.</li>
           </ol>
         </div>
         <div class="info-card">
           <h3>Manual</h3>
           <ol>
-            <li>Download <code>air-quality-card.js</code> from the <a href="https://github.com/firstof9/ha-air-quality-card/releases/latest" target="_blank" rel="noopener">latest release</a>.</li>
+            <li>Download <code>air-quality-card.js</code> from the <a href="https://github.com/firstof9/ha-air-quality-card/releases/latest" target="_blank" rel="noopener">latest release</a> (single self-contained bundle).</li>
             <li>Copy it to <code>&lt;config&gt;/www/air-quality-card.js</code>.</li>
             <li>Register <code>/local/air-quality-card.js</code> as a JavaScript module under <strong>Settings &rarr; Dashboards &rarr; Resources</strong>.</li>
           </ol>
         </div>
       </div>
+      <div class="info-card" style="margin-top:1rem;">
+        <h3>Optional Requirements &amp; Climate Trends</h3>
+        <p>
+          This card optionally uses <a href="https://github.com/kalkih/mini-graph-card" target="_blank" rel="noopener">mini-graph-card</a> to display temperature and humidity trend graphs. <strong>The card functions normally without it</strong>, but the trend graphs will not be displayed.
+        </p>
+        <p style="margin-top:0.5rem;">
+          A temperature or humidity entity with no recorder history (e.g., excluded from <code>recorder:</code>) is skipped in the trend graph automatically, so the graph never hangs waiting on data that will never arrive. If neither entity has recorded history, the graph is hidden entirely.
+        </p>
+      </div>
     </section>
 
     <section id="pollutants">
       <h2>Supported Entities &amp; Features</h2>
+      <p style="color:var(--muted);margin:0 0 1rem;font-size:0.94rem;">
+        Every entity except the headline source is optional. Any optional entity you leave unset is hidden from the card entirely &mdash; its tile (and, for temperature/humidity, the trend-graph series) is omitted rather than shown empty. An entity that <em>is</em> configured but currently reports <code>unavailable</code> still renders as <code>--</code>.
+      </p>
       <table>
         <thead>
           <tr><th>Option</th><th>Pollutant / Metric</th><th>Notes</th></tr>
@@ -411,9 +425,105 @@
           <tr><td><code>co2_entity</code></td><td><strong>Carbon Dioxide (CO₂)</strong></td><td>PPM thresholds for ventilation guidance.</td></tr>
           <tr><td><code>voc_entity</code>, <code>nox_entity</code></td><td><strong>VOC &amp; NOx</strong></td><td>Sensirion VOC/NOx Index defaults with per-card <code>*_thresholds</code> &amp; <code>*_baseline</code> overrides.</td></tr>
           <tr><td><code>radon_entity</code></td><td><strong>Radon</strong></td><td>Auto-selects bands for <code>pCi/L</code> or <code>Bq/m³</code> based on unit of measurement.</td></tr>
-          <tr><td><code>compact</code></td><td><strong>Compact View (3×3)</strong></td><td>Renders a 3×3 tile (temperature, title, highest out-of-range pollutant); click to open full view in a modal.</td></tr>
+          <tr><td><code>compact</code></td><td><strong>Compact View (3×3)</strong></td><td>Renders a 3×3 Sections tile showing temperature, card title, and the pollutant highest out of the <code>GOOD</code> range (or overall status when all are good). Click the tile to open the full expanded card in a modal overlay.</td></tr>
         </tbody>
       </table>
+    </section>
+
+    <section id="advanced">
+      <h2>Advanced Configuration</h2>
+
+      <h3 style="margin:1.25rem 0 0.6rem;font-size:1.1rem;">Default Pollutant Bands (Radon)</h3>
+      <p style="color:var(--muted);margin:0 0 0.85rem;font-size:0.94rem;">
+        The card uses official/standard threshold bands for display status and colors. For Radon, it automatically selects bands based on the entity's unit of measurement (defaulting to <code>pCi/L</code>):
+      </p>
+      <table>
+        <thead>
+          <tr><th>Pollutant</th><th>Unit</th><th>Good</th><th>Moderate</th><th>High</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Radon</td><td><code>pCi/L</code></td><td>&le; 2.0</td><td>&le; 4.0</td><td>&le; 8.0</td></tr>
+          <tr><td>Radon</td><td><code>Bq/m³</code> (or <code>Becquerel</code>)</td><td>&le; 100</td><td>&le; 150</td><td>&le; 300</td></tr>
+        </tbody>
+      </table>
+
+      <h3 style="margin:1.75rem 0 0.6rem;font-size:1.1rem;">Custom VOC / NOx Thresholds &amp; Baselines</h3>
+      <p style="color:var(--muted);margin:0 0 0.85rem;font-size:0.94rem;">
+        By default, the card uses Sensirion's official VOC Index and NOx Index bands when no <code>unit_of_measurement</code> indicates ppb / µg/m³ / ppm:
+      </p>
+      <table>
+        <thead>
+          <tr><th>Pollutant</th><th>Band</th><th>Good</th><th>Moderate</th><th>High</th><th>Baseline (no-event floor)</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>VOC Index</td><td><code>voc_index</code></td><td>&le; 100</td><td>&le; 250</td><td>&le; 350</td><td>100</td></tr>
+          <tr><td>NOx Index</td><td><code>nox_index</code></td><td>&le; 1</td><td>&le; 20</td><td>&le; 50</td><td>1</td></tr>
+        </tbody>
+      </table>
+      <p style="color:var(--muted);margin:0.85rem 0;font-size:0.92rem;">
+        The baseline is the value the Sensirion adaptive algorithm settles on under "clean" conditions. A reading at the baseline contributes no penalty to the calculated score, so a healthy sensor parks at 100. If you use a non-Sensirion sensor or a custom index scale (e.g., 0&ndash;5 or 0&ndash;100), override them per card:
+      </p>
+      <div class="yaml-panel">
+        <div class="yaml-header"><span>Custom VOC / NOx YAML Example</span></div>
+        <pre>type: custom:air-quality-card
+voc_entity: sensor.my_custom_voc
+voc_thresholds:
+  good: 50
+  mod: 100
+  high: 150
+voc_baseline: 10        # optional; defaults to 0 when voc_thresholds is set
+nox_entity: sensor.my_custom_nox
+nox_thresholds:
+  good: 10
+  mod: 20
+  high: 30
+nox_baseline: 0         # optional</pre>
+      </div>
+      <p style="color:var(--muted);margin:0.75rem 0 0;font-size:0.88rem;">
+        When <code>voc_thresholds</code> / <code>nox_thresholds</code> are provided, the corresponding baseline defaults to <code>0</code> unless set explicitly. References:
+        <a href="https://sensirion.com/media/documents/02232963/6294E043/Info_Note_VOC_Index.pdf" target="_blank" rel="noopener">Sensirion VOC Index for Experts</a>,
+        <a href="https://sensirion.com/media/documents/9F289B95/6294DFFC/Info_Note_NOx_Index.pdf" target="_blank" rel="noopener">Sensirion NOx Index</a>.
+      </p>
+    </section>
+
+    <section id="theming">
+      <h2>Theming</h2>
+      <p style="color:var(--muted);margin:0 0 0.85rem;font-size:0.94rem;">
+        The card's band colors are exposed as CSS custom properties so you can override them in your Home Assistant theme YAML, in <code>card_mod</code>, or via any other CSS injection method. Each band has two variants:
+      </p>
+      <div class="cards-grid" style="margin-bottom:1rem;">
+        <div class="info-card">
+          <h3><code>-color</code></h3>
+          <p>Bright tint used for the ring stroke, chip background, dot, and pollutant-tile bar fill. Defaults match Tailwind 200/300.</p>
+        </div>
+        <div class="info-card">
+          <h3><code>-text</code></h3>
+          <p>Darker variant used wherever the band color appears as foreground text (headline, chip label, ring-center label, tile threshold label). Defaults are Tailwind 600 for ~4:1 contrast on light themes.</p>
+        </div>
+      </div>
+      <table>
+        <thead>
+          <tr><th>Property</th><th>Default <code>-color</code> / <code>-text</code></th><th>Used for</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>--air-quality-card-good-{color,text}</code></td><td><code>#86efac</code> / <code>#16a34a</code></td><td>"Good" band (AQI &le; 50, score &ge; 80)</td></tr>
+          <tr><td><code>--air-quality-card-moderate-{color,text}</code></td><td><code>#fde68a</code> / <code>#ca8a04</code></td><td>"Moderate" band</td></tr>
+          <tr><td><code>--air-quality-card-unhealthy-sg-{color,text}</code></td><td><code>#fdba74</code> / <code>#ea580c</code></td><td>"Unhealthy for Sensitive Groups" / pollutant tile "HIGH"</td></tr>
+          <tr><td><code>--air-quality-card-unhealthy-{color,text}</code></td><td><code>#fca5a5</code> / <code>#dc2626</code></td><td>"Unhealthy" / pollutant tile "V.HIGH"</td></tr>
+          <tr><td><code>--air-quality-card-very-unhealthy-{color,text}</code></td><td><code>#d8b4fe</code> / <code>#9333ea</code></td><td>"V. Unhealthy" (AQI mode)</td></tr>
+          <tr><td><code>--air-quality-card-hazardous-{color,text}</code></td><td><code>#fda4af</code> / <code>#e11d48</code></td><td>"Hazardous" (AQI mode)</td></tr>
+          <tr><td><code>--air-quality-card-poor-{color,text}</code></td><td><code>#fdba74</code> / <code>#ea580c</code></td><td>"Poor" (score mode)</td></tr>
+          <tr><td><code>--air-quality-card-bad-{color,text}</code></td><td><code>#fca5a5</code> / <code>#dc2626</code></td><td>"Bad" (score mode)</td></tr>
+          <tr><td><code>--air-quality-card-no-data-color</code></td><td><code>#9ca3af</code></td><td>Empty-state ring + chip</td></tr>
+        </tbody>
+      </table>
+      <div class="yaml-panel" style="margin-top:1rem;">
+        <div class="yaml-header"><span>Example Home Assistant Theme Override</span></div>
+        <pre>my_theme:
+  air-quality-card-good-color: "#10b981"
+  air-quality-card-good-text:  "#047857"
+  air-quality-card-hazardous-color: "#7c2d12"</pre>
+      </div>
     </section>
   </main>
 

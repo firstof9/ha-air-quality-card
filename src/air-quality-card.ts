@@ -332,7 +332,7 @@ export class AirQualityCard extends LitElement {
           console.warn('[air-quality-card] mini-graph-card setConfig failed:', err);
         } else {
           console.info(
-            '[air-quality-card] mini-graph-card not found, temp/humidity history graph disabled. Install via HACS to enable it.',
+            '[air-quality-card] mini-graph-card not found, temp/humidity history graph disabled. Install via Home Assistant Marketplace to enable it.',
           );
         }
         this.requestUpdate();

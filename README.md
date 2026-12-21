@@ -59,7 +59,7 @@ Full documentation and an interactive live preview are available on the [GitHub 
 
 ## Development
 
-The card is written in TypeScript with [Lit](https://lit.dev) and bundled with [Rollup](https://rollupjs.org). Source lives in `src/`; the committed `air-quality-card.js` at the repo root is the bundled output.
+The card is written in TypeScript with [Lit](https://lit.dev) and bundled with [Rolldown](https://rolldown.rs). Source lives in `src/`; the committed `air-quality-card.js` at the repo root is the bundled output.
 
 ```bash
 npm install        # install dev deps + lit

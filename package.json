@@ -5,22 +5,16 @@
   "main": "air-quality-card.js",
   "type": "module",
   "scripts": {
-    "build": "rollup -c",
-    "build:watch": "rollup -c -w",
+    "build": "rolldown -c",
+    "build:watch": "rolldown -c -w",
     "typecheck": "tsc --noEmit",
     "test": "tsx --test test/*.test.ts"
   },
   "author": "firstof9",
   "license": "MIT",
   "devDependencies": {
-    "@rollup/plugin-node-resolve": "^16.1.0",
-    "@rollup/plugin-replace": "^6.1.0",
-    "@rollup/plugin-terser": "^1.0.2",
     "@types/node": "^26.6.12",
-    "esbuild": "^0.28.2",
-    "rollup": "^4.70.2",
-    "rollup-plugin-esbuild": "^6.2.1",
-    "tslib": "^2.9.1",
+    "rolldown": "^1.5.1",
     "tsx": "^4.23.16",
     "typescript": "^7.1.2"
   },
